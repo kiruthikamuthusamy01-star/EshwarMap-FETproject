@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eshwarmap - 2D Campus Map</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ========================================================
+       1. HERO LANDING PAGE (WITH REAL ESHWAR BUILDING BACKGROUND)
+       ======================================================== -->
+  <header class="hero-section" id="hero">
+    <div class="hero-box">
+      <div class="college-badge">Sri Eshwar College of Engineering</div>
+      <h1 class="hero-title">Eshwar<span>map</span></h1>
+      <p class="hero-subtitle">Interactive 2D Campus Map & Room Navigation</p>
+
+      <!-- Quick Search Bar in Hero -->
+      <div class="search-container">
+        <input type="text" id="heroSearchInput" placeholder="Search rooms here">
+        <button id="heroSearchBtn" onclick="searchFromHero()">Search</button>
+      </div>
+
+      <!-- Quick Category Buttons -->
+      <div class="quick-category-row">
+        <button class="cat-pill" onclick="filterCategory('studio')">💡 Studios & Labs</button>
+        <button class="cat-pill" onclick="filterCategory('dept')">🏛️ Departments</button>
+        <button class="cat-pill" onclick="openMainBlockModal()">🏢 Main Block Directory</button>
+        <button class="cat-pill" onclick="filterCategory('hostel')">🏠 Hostels & Grounds</button>
+        <button class="cat-pill" onclick="filterCategory('amenity')">🎭 OAT, Parking & Amenities</button>
+      </div>
+
+      <a href="#map-section" class="scroll-down-btn">Explore 2D Campus Map ↓</a>
+    </div>
+  </header>
+
+  <!-- ========================================================
+       2. STICKY SEARCH & NAVIGATION BAR
+       ======================================================== -->
+  <nav class="sticky-nav" id="stickyNav">
+    <div class="nav-logo">Eshwarmap <span>2D Map</span></div>
+    
+    <div class="search-container nav-search">
+      <input type="text" id="mapSearchInput" placeholder="Search room, block, OAT, temple, or parking...">
+      <button onclick="searchFromNav()">Find</button>
+      <button class="btn-clear" onclick="resetMap()">Reset</button>
+    </div>
+  </nav>
+
+  <!-- ========================================================
+       3. 2D CAMPUS MAP SECTION (ACCURATE TO PENCIL SKETCH)
+       ======================================================== -->
+  <main class="map-section" id="map-section">
+    <div class="section-header">
+      <h2 class="map-title">Sri Eshwar Campus Map</h2>
+      <p class="map-subtitle">Click <strong>Main Block</strong> to view all departments and rooms. Click any building to locate it.</p>
+    </div>
+
+    <!-- Active Location Info Banner -->
+    <div class="info-banner" id="infoBanner">
+      <span class="info-pin">📍</span>
+      <div id="infoText">
+        <strong>Click required block or search above</strong>
+
+      </div>
+    </div>
+
+    <!-- (AUTHENTIC 2D VECTOR CAMPUS MAP) -->
+    <div class="map-frame">
+      <svg id="campusMapSvg" viewBox="0 0 1080 830" xmlns="http://www.w3.org/2000/svg">
+        
+        <!-- Definitions for Shadows & Filters -->
+        <defs>
+          <filter id="bldgShadow" x="-10%" y="-10%" width="125%" height="125%">
+            <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#0284c7" flood-opacity="0.15"/>
+          </filter>
+
+          <!-- Marker Pin SVG Symbol -->
+          <g id="mapPinSymbol">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 9 12 24 12 24s12-15 12-24c0-6.63-5.37-12-12-12zm0 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" fill="#ef4444"/>
+            <circle cx="12" cy="12" r="4" fill="#ffffff"/>
+          </g>
+        </defs>
+
+        <!-- ==================== 1. CAMPUS BACKGROUND & LANDSCAPING ==================== -->
+        <!-- Campus Grounds -->
+        <rect x="0" y="0" width="1080" height="830" fill="#f4fbf7" rx="16"/>
+
+        <!-- ==================== NORMAL BLACK ROADS WITH WHITE LANE MARKINGS ==================== -->
+        <!-- 1. North Main Black Road (Route 165) -->
+        <path d="M 10 45 L 1070 45" stroke="#1e293b" stroke-width="32" stroke-linecap="round"/>
+        <path d="M 10 45 L 1070 45" stroke="#ffffff" stroke-width="2" stroke-dasharray="10,10"/>
+        <text x="540" y="32" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">Route 165 / Vadasithur Road (Main Road)</text>
+
+        <!-- 2. Central Pathway (Black Road) -->
+        <path d="M 430 60 L 430 280 L 470 280" stroke="#1e293b" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 430 60 L 430 280 L 470 280" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6,6" stroke-linecap="round" stroke-linejoin="round"/>
+        
+        <!-- 3. South Connecting Black Road -->
+        <path d="M 330 635 L 1040 635" stroke="#1e293b" stroke-width="18" stroke-linecap="round"/>
+        <path d="M 330 635 L 1040 635" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6,6"/>
+
+        <!-- 4. Roads Near Temple, Outer OAT & Entrance -->
+        <!-- East Entrance Road (entering through Entrance Gate) -->
+        <path d="M 1075 308 L 918 308" stroke="#1e293b" stroke-width="18" stroke-linecap="round"/>
+        <path d="M 1075 308 L 918 308" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6,6" stroke-linecap="round"/>
+        <text x="1005" y="302" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#ffffff" text-anchor="middle">East Road</text>
+
+        <!-- Corridor road passing right between Temple and Outer OAT, extending down to Parking -->
+        <path d="M 918 190 L 918 635" stroke="#1e293b" stroke-width="18" stroke-linecap="round"/>
+        <path d="M 918 190 L 918 635" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6,6" stroke-linecap="round"/>
+        <text x="927" y="490" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#ffffff" transform="rotate(-90 927 490)" text-anchor="middle">Campus Road</text>
+
+        <!-- Access road in front of Outer OAT connecting to Main Block -->
+        <path d="M 918 385 L 710 385" stroke="#1e293b" stroke-width="18" stroke-linecap="round"/>
+        <path d="M 918 385 L 710 385" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6,6" stroke-linecap="round"/>
+        <text x="815" y="380" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#ffffff" text-anchor="middle">OAT Road</text>
+
+        <!-- Central Front Lawn / Open Garden (Front of Main Block) -->
+        <rect x="495" y="110" width="190" height="85" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2" rx="10"/>
+        <circle cx="590" cy="150" r="13" fill="#ffffff" stroke="#86efac" stroke-width="2"/>
+        <text x="590" y="155" font-family="Arial, sans-serif" font-size="14" text-anchor="middle">🇮🇳</text>
+        <text x="590" y="180" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#15803d" text-anchor="middle">Flagpole & Front Lawn</text>
+
+        <!-- ==================== 2. BUILDINGS & GROUNDS ==================== -->
+
+        <!-- SMALL GROUND FOR GIRLS HOSTEL -->
+        <g class="map-bldg" id="bldg-girls-ground" onclick="clickBldg('bldg-girls-ground')">
+          <rect x="20" y="85" width="80" height="165" rx="8" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+          <line x1="20" y1="167" x2="100" y2="167" stroke="#86efac" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <text x="60" y="150" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#15803d" text-anchor="middle">Girls Hostel</text>
+          <text x="60" y="164" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#15803d" text-anchor="middle">Ground</text>
+          <text x="60" y="195" font-family="Arial, sans-serif" font-size="7.5" fill="#166534" text-anchor="middle">Badminton & Lawn</text>
+          <use id="pin-girls-ground" href="#mapPinSymbol" x="48" y="120" class="bldg-pin"/>
+        </g>
+
+        <!-- 1. GIRLS HOSTEL (Top-Left) -->
+        <g class="map-bldg" id="bldg-girls-hostel" onclick="clickBldg('bldg-girls-hostel')">
+          <rect x="110" y="80" width="220" height="170" rx="10" class="bldg-rect hostel-rect" filter="url(#bldgShadow)"/>
+          <rect x="110" y="80" width="220" height="28" rx="10" fill="#0284c7"/>
+          <text x="220" y="100" class="bldg-title" fill="#ffffff" text-anchor="middle">Girls Hostel</text>
+          <text x="220" y="145" class="bldg-desc" text-anchor="middle">Women's Residence</text>
+          <text x="220" y="170" class="bldg-subdesc" text-anchor="middle">Dining Mess & Study Lounges</text>
+          <use id="pin-girls-hostel" href="#mapPinSymbol" x="208" y="110" class="bldg-pin"/>
+        </g>
+
+        <!-- 2. TECH PARK (Top-Right) -->
+        <g class="map-bldg" id="bldg-tech-park" onclick="clickBldg('bldg-tech-park')">
+          <rect x="760" y="80" width="240" height="95" rx="10" class="bldg-rect tech-rect" filter="url(#bldgShadow)"/>
+          <rect x="760" y="80" width="240" height="26" rx="10" fill="#0284c7"/>
+          <text x="880" y="98" class="bldg-title" fill="#ffffff" text-anchor="middle">Tech Park</text>
+          <text x="880" y="128" class="bldg-desc" text-anchor="middle">Industry Incubation</text>
+          <text x="880" y="146" class="bldg-subdesc" text-anchor="middle">Innovation & Research Labs</text>
+          <use id="pin-tech-park" href="#mapPinSymbol" x="868" y="105" class="bldg-pin"/>
+        </g>
+
+        <!-- 3. TEMPLE (SMALL & COMPACT NEAR ENTRANCE GATE & ROAD) -->
+        <g class="map-bldg" id="bldg-temple" onclick="clickBldg('bldg-temple')">
+          <rect x="955" y="210" width="85" height="52" rx="6" class="bldg-rect temple-rect" filter="url(#bldgShadow)"/>
+          <rect x="955" y="210" width="85" height="17" rx="6" fill="#0284c7"/>
+          <text x="997.5" y="222" class="bldg-title" fill="#ffffff" font-size="9.5" text-anchor="middle">Temple</text>
+          <text x="997.5" y="242" class="bldg-desc" font-size="8" text-anchor="middle">Pillaiyar Temple</text>
+          <text x="997.5" y="254" class="bldg-subdesc" font-size="6.8" text-anchor="middle">(Small Temple)</text>
+          <use id="pin-temple" href="#mapPinSymbol" x="985.5" y="210" class="bldg-pin"/>
+        </g>
+
+        <!-- GATE IN FRONT OF THE ROAD (NAMED "ENTRANCE" - NEAR TEMPLE & OUTER OAT) -->
+        <g class="map-bldg" id="bldg-entrance" onclick="clickBldg('bldg-entrance')">
+          <rect x="937" y="280" width="10" height="56" fill="#0f172a" rx="2"/>
+          <rect x="1048" y="280" width="10" height="56" fill="#0f172a" rx="2"/>
+          <rect x="945" y="285" width="105" height="46" rx="8" fill="#CCFF00" stroke="#ffffff" stroke-width="2.5" filter="url(#bldgShadow)"/>
+          <text x="997.5" y="305" font-family="ITALIC" font-size="14" font-weight="bold" fill="black" text-anchor="middle">🚪 ENTRANCE</text>
+          <use id="pin-entrance" href="#mapPinSymbol" x="985.5" y="288" class="bldg-pin"/>
+        </g>
+
+        <!-- 4. OUTER OAT (COMPACT & SMALL - POSITIONED BETWEEN MAIN BLOCK AND TEMPLE) -->
+        <g class="map-bldg" id="bldg-oat" onclick="clickBldg('bldg-oat')">
+          <rect x="760" y="235" width="115" height="95" rx="8" fill="#eff6ff" stroke="#0284c7" stroke-width="2" filter="url(#bldgShadow)"/>
+          <rect x="760" y="235" width="115" height="18" rx="8" fill="#0284c7"/>
+          <text x="817.5" y="248" class="bldg-title" fill="#ffffff" font-size="10" text-anchor="middle">Outer OAT</text>
+          <text x="817.5" y="266" class="bldg-desc" font-size="8.5" text-anchor="middle">Open Air Theatre</text>
+          <text x="817.5" y="278" class="bldg-subdesc" font-size="7" text-anchor="middle">Cultural Fests &amp; Events</text>
+
+          <!-- Amphitheatre Stepped Semicircular Seating Lines -->
+          <path d="M 775 304 A 42 16 0 0 1 860 304" fill="none" stroke="#93c5fd" stroke-width="2.5"/>
+          <path d="M 788 304 A 29 11 0 0 1 847 304" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+          <rect x="800" y="304" width="35" height="12" rx="3" fill="#0284c7"/>
+          <text x="817.5" y="313" font-family="Arial, sans-serif" font-size="7" font-weight="bold" fill="#ffffff" text-anchor="middle">STAGE</text>
+          <use id="pin-oat" href="#mapPinSymbol" x="805.5" y="230" class="bldg-pin"/>
+        </g>
+
+        <!-- SMALL GROUND FOR BOYS HOSTEL (MOVED A BIT DOWN AS REQUESTED) -->
+        <g class="map-bldg" id="bldg-boys-ground" onclick="clickBldg('bldg-boys-ground')">
+          <rect x="20" y="360" width="80" height="150" rx="8" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+          <line x1="20" y1="435" x2="100" y2="435" stroke="#86efac" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <text x="60" y="420" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#15803d" text-anchor="middle">Boys Hostel</text>
+          <text x="60" y="434" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#15803d" text-anchor="middle">Ground</text>
+          <text x="60" y="465" font-family="Arial, sans-serif" font-size="7.5" fill="#166534" text-anchor="middle">Volleyball Court</text>
+          <use id="pin-boys-ground" href="#mapPinSymbol" x="48" y="390" class="bldg-pin"/>
+        </g>
+
+        <!-- 5. BOYS HOSTEL (Middle-Left) -->
+        <g class="map-bldg" id="bldg-boys-hostel" onclick="clickBldg('bldg-boys-hostel')">
+          <rect x="110" y="280" width="190" height="180" rx="10" class="bldg-rect hostel-rect" filter="url(#bldgShadow)"/>
+          <rect x="110" y="280" width="190" height="28" rx="10" fill="#0284c7"/>
+          <text x="205" y="300" class="bldg-title" fill="#ffffff" text-anchor="middle">Boys Hostel</text>
+          <text x="205" y="345" class="bldg-desc" text-anchor="middle">Sri Eshwar Residence</text>
+          <text x="205" y="370" class="bldg-subdesc" text-anchor="middle">Men's Dormitories & Mess</text>
+          <use id="pin-boys-hostel" href="#mapPinSymbol" x="193" y="330" class="bldg-pin"/>
+        </g>
+
+        <!-- 6. DRONE BLOCK (Below Boys Hostel) -->
+        <g class="map-bldg" id="bldg-drone" onclick="clickBldg('bldg-drone')">
+          <rect x="150" y="480" width="150" height="65" rx="8" class="bldg-rect mini-rect" filter="url(#bldgShadow)"/>
+          <text x="225" y="508" class="bldg-title" text-anchor="middle">Drone Block</text>
+          <text x="225" y="528" class="bldg-subdesc" text-anchor="middle">Drone Tech Lab</text>
+          <use id="pin-drone-block" href="#mapPinSymbol" x="213" y="495" class="bldg-pin"/>
+        </g>
+
+        <!-- 7. TEA SHOP (Below Drone Block) -->
+        <g class="map-bldg" id="bldg-teashop" onclick="clickBldg('bldg-teashop')">
+          <rect x="150" y="560" width="150" height="60" rx="8" class="bldg-rect mini-rect cafe-rect" filter="url(#bldgShadow)"/>
+          <text x="225" y="585" class="bldg-title" text-anchor="middle">Tea Shop</text>
+          <text x="225" y="605" class="bldg-subdesc" text-anchor="middle">Café & Snacks</text>
+          <use id="pin-tea-shop" href="#mapPinSymbol" x="213" y="570" class="bldg-pin"/>
+        </g>
+
+        <!-- 8. AIDS BLOCK (Center-Middle, next to Boys Hostel) -->
+        <g class="map-bldg" id="bldg-aids" onclick="clickBldg('bldg-aids')">
+          <rect x="320" y="280" width="140" height="140" rx="10" class="bldg-rect academic-rect" filter="url(#bldgShadow)"/>
+          <rect x="320" y="280" width="140" height="26" rx="10" fill="#0284c7"/>
+          <text x="390" y="298" class="bldg-title" fill="#ffffff" text-anchor="middle">AIDS Block</text>
+          <text x="390" y="328" class="bldg-desc" text-anchor="middle">AI & Data Science</text>
+
+          <!-- Inner Rooms in AIDS Block (2nd Floor) -->
+          <g class="room-pill-svg" onclick="clickRoom('colabspace', event)">
+            <rect x="330" y="342" width="120" height="26" rx="5" fill="#e0f2fe" stroke="#38bdf8"/>
+            <text x="390" y="359" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#0284c7" text-anchor="middle">Colabspace (2nd Fl)</text>
+          </g>
+
+          <g class="room-pill-svg" onclick="clickRoom('synap-studio', event)">
+            <rect x="330" y="375" width="120" height="26" rx="5" fill="#e0f2fe" stroke="#38bdf8"/>
+            <text x="390" y="392" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#0284c7" text-anchor="middle">Synap Studio (2nd Fl)</text>
+          </g>
+
+          <use id="pin-aids-block" href="#mapPinSymbol" x="378" y="310" class="bldg-pin"/>
+        </g>
+
+        <!-- 9. MECH BLOCK (Below AIDS Block) -->
+        <g class="map-bldg" id="bldg-mech" onclick="clickBldg('bldg-mech')">
+          <rect x="320" y="440" width="140" height="140" rx="10" class="bldg-rect academic-rect" filter="url(#bldgShadow)"/>
+          <rect x="320" y="440" width="140" height="26" rx="10" fill="#0284c7"/>
+          <text x="390" y="458" class="bldg-title" fill="#ffffff" text-anchor="middle">Mech Block</text>
+          <text x="390" y="495" class="bldg-desc" text-anchor="middle">Mechanical Engg.</text>
+          <text x="390" y="520" class="bldg-subdesc" text-anchor="middle">Labs & Machine Shops</text>
+          <use id="pin-mech-block" href="#mapPinSymbol" x="378" y="480" class="bldg-pin"/>
+        </g>
+
+        <!-- 10. MAIN BLOCK (CAMPUS CORE - HIGHLIGHTED WITH CENTRAL RECTANGLE COURTYARD & MODAL) -->
+        <g class="map-bldg" id="bldg-main" onclick="clickMainBlock()">
+          <!-- Outer Main Block Structure -->
+          <rect x="475" y="210" width="240" height="380" rx="12" class="bldg-rect main-rect" filter="url(#bldgShadow)"/>
+          <rect x="475" y="210" width="240" height="34" rx="12" fill="#0284c7"/>
+          
+          <!-- Core Campus Badge Pill -->
+          <rect x="483" y="217" width="50" height="20" rx="4" fill="#38bdf8"/>
+          <text x="508" y="231" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#0f172a" text-anchor="middle">★ CORE</text>
+          <text x="618" y="233" class="bldg-title" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">MAIN BLOCK • 3 FLOORS</text>
+
+          <!-- Upper Floor Wing (3rd & 1st Floor) -->
+          <rect x="485" y="252" width="220" height="65" rx="6" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+          <text x="495" y="270" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#0284c7">3F: Algo Studio</text>
+          <text x="495" y="288" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#0284c7">1F: Maths Dept &bull; Code Studio</text>
+          <text x="495" y="306" font-family="Arial, sans-serif" font-size="8.5" fill="#64748b">Wings: EEE &bull; CSBS &bull; CCE</text>
+
+          <!-- RECTANGLE OPEN SPACE IN CENTER (COURTYARD / ATRIUM AS REQUESTED) -->
+          <g class="inner-courtyard-svg">
+            <rect x="495" y="325" width="200" height="110" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2.5"/>
+            <text x="595" y="356" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#15803d" text-anchor="middle">🏛️ Central Courtyard</text>
+            <text x="595" y="375" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#166534" text-anchor="middle">Open Atrium Space</text>
+            <rect x="520" y="392" width="150" height="24" rx="12" fill="#0284c7" filter="url(#bldgShadow)"/>
+            <text x="595" y="408" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">🔍 View All Rooms &amp; Depts</text>
+          </g>
+
+          <!-- Lower Floor Wing (Ground Floor & S&H) -->
+          <rect x="485" y="445" width="220" height="85" rx="6" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+          <text x="495" y="465" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#0284c7">GF: English &bull; Physics &bull; Ignite</text>
+          <text x="495" y="483" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#0284c7">GF: Mediamax &bull; Placement Cell</text>
+          <text x="495" y="501" font-family="Arial, sans-serif" font-size="8.5" fill="#64748b">Wings: Science &amp; Humanities &bull; ECE &bull; CSE</text>
+          <rect x="495" y="508" width="200" height="18" rx="4" fill="#0284c7"/>
+          <text x="595" y="521" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#ffffff" text-anchor="middle">👉 Tap to Open Room Directory</text>
+
+          <use id="pin-main-block" href="#mapPinSymbol" x="583" y="235" class="bldg-pin"/>
+        </g>
+
+        <!-- 11. GROUND (Bottom-Left) -->
+        <g class="map-bldg" id="bldg-ground" onclick="clickBldg('bldg-ground')">
+          <rect x="110" y="650" width="220" height="140" rx="12" fill="#dcfce7" stroke="#4ade80" stroke-width="2.5"/>
+          <ellipse cx="220" cy="720" rx="85" ry="45" fill="none" stroke="#86efac" stroke-width="2" stroke-dasharray="6,6"/>
+          <text x="220" y="715" class="bldg-title" fill="#15803d" text-anchor="middle">Ground</text>
+          <text x="220" y="735" class="bldg-subdesc" fill="#166534" text-anchor="middle">Main Sports Stadium & Field</text>
+          <use id="pin-ground" href="#mapPinSymbol" x="208" y="690" class="bldg-pin"/>
+        </g>
+
+        <!-- 12. AMENITY & COPIER (Bottom-Center) -->
+        <!-- Amenity Center -->
+        <g class="map-bldg" id="bldg-amenity" onclick="clickBldg('bldg-amenity')">
+          <rect x="400" y="660" width="105" height="110" rx="10" class="bldg-rect service-rect" filter="url(#bldgShadow)"/>
+          <rect x="400" y="660" width="105" height="22" rx="10" fill="#0284c7"/>
+          <text x="452.5" y="676" class="bldg-title" fill="#ffffff" text-anchor="middle">Amenity</text>
+          <text x="452.5" y="712" class="bldg-desc" text-anchor="middle">Student Store</text>
+          <text x="452.5" y="730" class="bldg-subdesc" text-anchor="middle">Stationery</text>
+          <use id="pin-amenity" href="#mapPinSymbol" x="440.5" y="695" class="bldg-pin"/>
+        </g>
+
+        <!-- Copier Center -->
+        <g class="map-bldg" id="bldg-copier" onclick="clickBldg('bldg-copier')">
+          <rect x="520" y="660" width="105" height="110" rx="10" class="bldg-rect service-rect" filter="url(#bldgShadow)"/>
+          <rect x="520" y="660" width="105" height="22" rx="10" fill="#0284c7"/>
+          <text x="572.5" y="676" class="bldg-title" fill="#ffffff" text-anchor="middle">Copier Center</text>
+          <text x="572.5" y="712" class="bldg-desc" text-anchor="middle">Print & Xerox</text>
+          <text x="572.5" y="730" class="bldg-subdesc" text-anchor="middle">Book Binding</text>
+          <use id="pin-copier-center" href="#mapPinSymbol" x="560.5" y="695" class="bldg-pin"/>
+        </g>
+
+        <!-- 13. MEDICAL CENTER -->
+        <g class="map-bldg" id="bldg-medical" onclick="clickBldg('bldg-medical')">
+          <rect x="640" y="660" width="115" height="110" rx="10" class="bldg-rect medical-rect" filter="url(#bldgShadow)"/>
+          <rect x="640" y="660" width="115" height="22" rx="10" fill="#ef4444"/>
+          <text x="697.5" y="676" class="bldg-title" fill="#ffffff" text-anchor="middle">Medical Center</text>
+          <text x="697.5" y="712" class="bldg-desc" text-anchor="middle">Health Clinic</text>
+          <text x="697.5" y="730" class="bldg-subdesc" text-anchor="middle">SECE First Aid</text>
+          <use id="pin-medical-center" href="#mapPinSymbol" x="685.5" y="695" class="bldg-pin"/>
+        </g>
+
+        <!-- 14. PARKING (IN THE CORNER BEFORE MEDICAL CENTER AS REQUESTED) -->
+        <g class="map-bldg" id="bldg-parking" onclick="clickBldg('bldg-parking')">
+          <rect x="770" y="650" width="190" height="120" rx="10" class="bldg-rect parking-rect"/>
+          <rect x="770" y="650" width="190" height="24" rx="10" fill="#64748b"/>
+          <text x="865" y="667" class="bldg-title" fill="#ffffff" text-anchor="middle">Parking Area</text>
+          <text x="865" y="700" class="bldg-desc" text-anchor="middle">🅿️ Corner Parking</text>
+          <text x="865" y="738" class="bldg-subdesc" text-anchor="middle">Two & Four Wheelers</text>
+          <use id="pin-parking" href="#mapPinSymbol" x="853" y="685" class="bldg-pin"/>
+        </g>
+
+      </svg>
+    </div>
+
+    <!-- Map Compass & Legend -->
+    <div class="map-legend">
+      <div class="compass-box">
+        <span class="compass-n">*</span>
+        <span class="compass-text">Directions for Color </span>
+      </div>
+      <div class="legend-items">
+        <span class="leg-pill"><span class="dot road-black"></span> Roads</span>
+        <span class="leg-pill"><span class="dot blue"></span> Academic Blocks</span>
+        <span class="leg-pill"><span class="dot yellow"></span> Hostels</span>
+        <span class="leg-pill"><span class="dot green"></span>  Hostel Grounds</span>
+        <span class="leg-pill"><span class="dot oat"></span> Outer OAT</span>
+        <span class="leg-pill"><span class="dot red"></span> Medical Center</span>
+        <span class="leg-pill"><span class="dot gray"></span> Corner Parking</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================
+       4. MODAL: ALL ROOMS & DEPARTMENTS OF MAIN BLOCK (OPENS ON CLICK)
+       ======================================================== -->
+  <div class="modal-backdrop" id="mainBlockModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="badge-tag">Main Block Directory</span>
+          <h3>All Rooms, Departments & Wings</h3>
+          <p>Core 3-Story Building surrounding the central open courtyard</p>
+        </div>
+        <button class="modal-x-btn" onclick="closeMainBlockModal()">&times;</button>
+      </div>
+
+      <div class="modal-body-scroll">
+        
+        <!-- 3rd Floor -->
+        <div class="modal-section">
+          <h4>3rd Floor</h4>
+          <div class="pill-grid">
+            <button class="room-pill-btn" onclick="selectRoomFromModal('Algo Studio')">💡 Algo Studio</button>
+          </div>
+        </div>
+
+        <!-- 1st Floor -->
+        <div class="modal-section">
+          <h4>1st Floor</h4>
+          <div class="pill-grid">
+            <button class="room-pill-btn" onclick="selectRoomFromModal('Maths Department')">🏛️ Maths Department</button>
+            <button class="room-pill-btn" onclick="selectRoomFromModal('Code Studio')">💡 Code Studio</button>
+          </div>
+        </div>
+
+        <!-- Ground Floor -->
+        <div class="modal-section">
+          <h4>Ground Floor</h4>
+          <div class="pill-grid">
+            <button class="room-pill-btn" onclick="selectRoomFromModal('English Department')">🏛️ English Department</button>
+            <button class="room-pill-btn" onclick="selectRoomFromModal('Physics Department')">🏛️ Physics Department</button>
+            <button class="room-pill-btn" onclick="selectRoomFromModal('Ignite')">🚀 Ignite Startup Hub</button>
+            <button class="room-pill-btn" onclick="selectRoomFromModal('Chemistry Department')">🏛️ Chemistry Department</button>
+            <button class="room-pill-btn" onclick="selectRoomFromModal('Mediamax')">🎬 Mediamax Studio</button>
+            <button class="room-pill-btn" onclick="selectRoomFromModal('Placement Cell')">💼 Placement Cell</button>
+            <button class="room-pill-btn" onclick="selectRoomFromModal('Reception')">🏛️ Reception</button>
+          </div>
+        </div>
+
+        <!-- Sub-Blocks & Wings -->
+        <div class="modal-section">
+          <h4>Sub-Blocks & Department Wings</h4>
+          <div class="pill-grid">
+            <button class="room-pill-btn" onclick="selectRoomFromModal('Science & Humanities Block')">🏢 Science & Humanities (Wing F)</button>
+            <button class="room-pill-btn" onclick="selectRoomFromModal('ECE Block')">🏢 ECE Block (Wing D)</button>
+            <button class="room-pill-btn" onclick="selectRoomFromModal('CSBS Block')">🏢 CSBS Block (Wing B)</button>
+            <button class="room-pill-btn" onclick="selectRoomFromModal('EEE Block')">🏢 EEE Block (Wing A)</button>
+            <button class="room-pill-btn" onclick="selectRoomFromModal('CCE Block')">🏢 CCE Block (Wing C)</button>
+            <button class="room-pill-btn" onclick="selectRoomFromModal('CSE Block')">🏢 CSE Block (Wing E)</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-foot">
+        <button class="modal-close-action" onclick="closeMainBlockModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       5. FOOTER
+       ======================================================== -->
+  <footer class="footer">
+    <p><strong>Eshwarmap</strong> &bull; Sri Eshwar College of Engineering &bull; 2D Front End Technology Project</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
